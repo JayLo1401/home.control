@@ -5,6 +5,7 @@ import '../core/theme.dart';
 import '../ha/entity_look.dart';
 import '../ha/ha_client.dart';
 import '../ha/ha_entity.dart';
+import 'popup_text_field.dart';
 
 /// Eigenen Namen und eigenes Symbol fuer eine Entitaet festlegen.
 /// Gibt `true` zurueck, wenn etwas geaendert wurde.
@@ -61,14 +62,12 @@ class _CustomizeDialogState extends State<_CustomizeDialog> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(widget.id, style: const TextStyle(color: Colors.white54)),
           const SizedBox(height: 16),
-          TextField(
+          PopupTextField(
             controller: _nameCtrl,
             autofocus: true,
-            decoration: InputDecoration(
-              labelText: 'Eigener Name',
-              hintText: _e?.name ?? widget.id,
-              helperText: 'Leer lassen = Name aus Home Assistant',
-            ),
+            label: 'Eigener Name',
+            hint: _e?.name ?? widget.id,
+            helper: 'Leer lassen = Name aus Home Assistant',
           ),
           const SizedBox(height: 20),
           Row(children: [
@@ -127,7 +126,14 @@ class IconPickerPage extends StatefulWidget {
 }
 
 class _IconPickerPageState extends State<IconPickerPage> {
+  final _searchCtrl = TextEditingController();
   String _query = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -141,12 +147,12 @@ class _IconPickerPageState extends State<IconPickerPage> {
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.all(16),
-          child: TextField(
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search),
-              hintText: 'Suchen (englisch, z. B. pool, sofa, lamp, pump)…',
-            ),
-            onChanged: (v) => setState(() => _query = v.trim().toLowerCase().replaceAll(' ', '-')),
+          child: PopupTextField(
+            controller: _searchCtrl,
+            icon: Icons.search,
+            label: 'Suchen (englisch)',
+            hint: 'z. B. pool, sofa, lamp, pump',
+            onSubmitted: (v) => setState(() => _query = v.trim().toLowerCase().replaceAll(' ', '-')),
           ),
         ),
         Padding(

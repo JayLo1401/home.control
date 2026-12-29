@@ -9,6 +9,7 @@ import '../ha/ha_discovery.dart';
 import 'backup_section.dart';
 import 'doorbell_settings.dart';
 import 'panel_edit_page.dart';
+import 'popup_text_field.dart';
 import 'update_section.dart';
 import 'web_setup_server.dart';
 import 'widgets.dart';
@@ -341,20 +342,21 @@ class _SettingsPageState extends State<SettingsPage> {
       const SizedBox(height: 12),
       Row(children: [
         Expanded(
-          child: TextField(
+          child: PopupTextField(
             controller: _urlCtrl,
             keyboardType: TextInputType.url,
-            decoration: const InputDecoration(labelText: 'URL', hintText: 'http://192.168.1.10:8123'),
+            label: 'URL',
+            hint: 'http://192.168.1.10:8123',
           ),
         ),
         const SizedBox(width: 12),
         FilledButton.icon(onPressed: _searchHa, icon: const Icon(Icons.wifi_find), label: const Text('Suchen')),
       ]),
       const SizedBox(height: 12),
-      TextField(
+      PopupTextField(
         controller: _tokenCtrl,
         obscureText: true,
-        decoration: const InputDecoration(labelText: 'Long-Lived Access Token'),
+        label: 'Long-Lived Access Token',
       ),
       CheckboxListTile(
         contentPadding: EdgeInsets.zero,

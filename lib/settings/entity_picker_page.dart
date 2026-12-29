@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../ha/ha_client.dart';
 import '../ha/ha_entity.dart';
+import 'popup_text_field.dart';
 
 /// Auswahl der Entitaeten aus allen Entitaeten von Home Assistant.
 class EntityPickerPage extends StatefulWidget {
@@ -37,7 +38,14 @@ class _EntityPickerPageState extends State<EntityPickerPage> {
 
   late final List<String> _selected = [...widget.selected];
   String? _domain;
+  final _searchCtrl = TextEditingController();
   String _query = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,9 +83,11 @@ class _EntityPickerPageState extends State<EntityPickerPage> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: TextField(
-                decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Suchen…'),
-                onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
+              child: PopupTextField(
+                controller: _searchCtrl,
+                icon: Icons.search,
+                label: 'Suchen',
+                onSubmitted: (v) => setState(() => _query = v.trim().toLowerCase()),
               ),
             ),
             SizedBox(

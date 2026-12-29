@@ -6,6 +6,7 @@ import '../core/native_bridge.dart';
 import '../core/theme.dart';
 import '../ha/ha_client.dart';
 import '../ha/mobile_app.dart';
+import 'popup_text_field.dart';
 import 'widgets.dart';
 
 /// Reiter "Tuerglocke": Anmeldung in HA als mobile_app-Geraet, Gong, Test, YAML-Beispiel.
@@ -133,12 +134,11 @@ class _DoorbellSettingsState extends State<DoorbellSettings> {
               : 'Noch nicht angemeldet',
         ),
         const SizedBox(height: 12),
-        TextField(
+        PopupTextField(
           controller: _nameCtrl,
-          decoration: const InputDecoration(
-            labelText: 'Gerätename in Home Assistant',
-            helperText: 'Bestimmt den Dienstnamen, z. B. notify.mobile_app_home_control_wohnzimmer',
-          ),
+          label: 'Gerätename in Home Assistant',
+          helper: 'Bestimmt den Dienstnamen, z. B. notify.mobile_app_home_control_wohnzimmer',
+          onSubmitted: (_) => setState(() {}), // YAML-Beispiel
         ),
         const SizedBox(height: 12),
         Wrap(spacing: 12, runSpacing: 12, children: [
@@ -184,7 +184,7 @@ class _DoorbellSettingsState extends State<DoorbellSettings> {
         if (_d.pausePlayback && !_mediaAccess)
           const Padding(
             padding: EdgeInsets.only(bottom: 12),
-            child: SelectableText(
+            child: Text(
               'Zum Pausieren fehlt der Benachrichtigungszugriff. Einmalig per adb erteilen:\n'
               'adb shell cmd notification allow_listener at.jaycloud.home.control/at.jaycloud.home.control.MediaAccessService',
               style: TextStyle(color: accentAmber, fontSize: 12),
@@ -234,7 +234,7 @@ class _DoorbellSettingsState extends State<DoorbellSettings> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(8)),
-          child: SelectableText(_yaml, style: const TextStyle(fontFamily: 'monospace', fontSize: 13, color: accentAmber)),
+          child: Text(_yaml, style: const TextStyle(fontFamily: 'monospace', fontSize: 13, color: accentAmber)),
         ),
         const SizedBox(height: 8),
         Align(

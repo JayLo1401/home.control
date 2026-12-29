@@ -10,6 +10,7 @@ import '../panel/preview_page.dart';
 import 'entity_customize.dart';
 import 'entity_picker_page.dart';
 import 'key_learning.dart';
+import 'popup_text_field.dart';
 import 'widgets.dart';
 
 /// Ein Panel bearbeiten: Name, Taste, Lang-Druecken-Aktion, Inhalt (Entitaeten & Gruppen).
@@ -207,10 +208,10 @@ class _PanelEditPageState extends State<PanelEditPage> {
   }
 
   Widget _generalSection() => SectionCard(title: 'Panel', icon: Icons.dashboard_customize, children: [
-        TextField(
+        PopupTextField(
           controller: _nameCtrl,
-          decoration: const InputDecoration(labelText: 'Name'),
-          onChanged: (v) => _change(() => _p.name = v.trim().isEmpty ? 'Panel' : v.trim()),
+          label: 'Name',
+          onSubmitted: (v) => _change(() => _p.name = v.trim().isEmpty ? 'Panel' : v.trim()),
         ),
         const SizedBox(height: 12),
         StatusLine(ok: _p.keyCode != 0, text: _p.keyCode != 0 ? 'Taste: ${_p.keyName}' : 'Noch keine Taste angelernt'),
@@ -420,10 +421,10 @@ class _GroupEditPageState extends State<GroupEditPage> {
           constraints: const BoxConstraints(maxWidth: 900),
           child: ListView(padding: const EdgeInsets.all(16), children: [
             SectionCard(title: 'Gruppe', icon: Icons.workspaces, children: [
-              TextField(
+              PopupTextField(
                 controller: _nameCtrl,
-                decoration: const InputDecoration(labelText: 'Name'),
-                onChanged: (v) => _change(() => widget.group.name = v.trim().isEmpty ? 'Gruppe' : v.trim()),
+                label: 'Name',
+                onSubmitted: (v) => _change(() => widget.group.name = v.trim().isEmpty ? 'Gruppe' : v.trim()),
               ),
               const SizedBox(height: 8),
               const Text(
@@ -462,22 +463,5 @@ class _GroupEditPageState extends State<GroupEditPage> {
   }
 }
 
-Future<String?> _askName(BuildContext context, String title, String initial) {
-  final ctrl = TextEditingController(text: initial);
-  return showDialog<String>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title),
-      content: TextField(
-        controller: ctrl,
-        autofocus: true,
-        decoration: const InputDecoration(labelText: 'Name', hintText: 'z. B. Whirlpool'),
-        onSubmitted: (v) => Navigator.of(ctx).pop(v.trim()),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Abbrechen')),
-        FilledButton(onPressed: () => Navigator.of(ctx).pop(ctrl.text.trim()), child: const Text('OK')),
-      ],
-    ),
-  );
-}
+Future<String?> _askName(BuildContext context, String title, String initial) =>
+    showTextInputDialog(context, title: title, initialValue: initial, hint: 'z. B. Whirlpool');
