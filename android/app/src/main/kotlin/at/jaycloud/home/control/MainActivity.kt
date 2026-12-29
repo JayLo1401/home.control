@@ -102,6 +102,8 @@ class MainActivity : FlutterActivity() {
                         result.success(service != null)
                     }
 
+                    "hasMediaAccess" -> result.success(PlaybackPauser.hasAccess(this))
+
                     "deviceInfo" -> result.success(
                         mapOf(
                             "manufacturer" to Build.MANUFACTURER,

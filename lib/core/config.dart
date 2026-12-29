@@ -140,6 +140,9 @@ class DoorbellConfig {
   String? notifyService;
 
   bool chime;
+
+  /// Laufende Wiedergabe waehrend der Meldung pausieren und danach fortsetzen.
+  bool pausePlayback;
   int chimeRepeat;
   int volumePercent;
   int durationSeconds;
@@ -150,6 +153,7 @@ class DoorbellConfig {
     this.deviceName = '',
     this.notifyService,
     this.chime = true,
+    this.pausePlayback = true,
     this.chimeRepeat = 1,
     this.volumePercent = 100,
     this.durationSeconds = 30,
@@ -163,6 +167,7 @@ class DoorbellConfig {
         'deviceName': deviceName,
         'notifyService': ?notifyService,
         'chime': chime,
+        'pausePlayback': pausePlayback,
         'chimeRepeat': chimeRepeat,
         'volumePercent': volumePercent,
         'durationSeconds': durationSeconds,
@@ -174,6 +179,7 @@ class DoorbellConfig {
         deviceName: j['deviceName'] as String? ?? '',
         notifyService: j['notifyService'] as String?,
         chime: j['chime'] as bool? ?? true,
+        pausePlayback: j['pausePlayback'] as bool? ?? true,
         chimeRepeat: j['chimeRepeat'] as int? ?? 1,
         volumePercent: j['volumePercent'] as int? ?? 100,
         durationSeconds: j['durationSeconds'] as int? ?? 30,

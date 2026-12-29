@@ -195,6 +195,14 @@ foreach ($d in $chosen) {
         Write-Host "  Update-Berechtigung konnte nicht erteilt werden" -ForegroundColor Yellow
     }
 
+    # Mediensteuerung: Film/Musik waehrend der Tuerglocken-Meldung pausieren (ab Android 8.1).
+    & $adb -s $d.Serial shell cmd notification allow_listener "$package/$package.MediaAccessService"
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "  Mediensteuerung erlaubt" -ForegroundColor Green
+    } else {
+        Write-Host "  Mediensteuerung konnte nicht erlaubt werden" -ForegroundColor Yellow
+    }
+
     if ($EnableService) {
         Enable-PanelService $d.Serial
         Write-Host "  Hintergrunddienst eingeschaltet" -ForegroundColor Green

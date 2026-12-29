@@ -76,15 +76,20 @@ class _OverlayAppState extends State<OverlayApp> {
     return c;
   }
 
-  /// Tuerglocke: Gong (mit Ducking) und Meldung ueber allem.
+  /// Tuerglocke: Wiedergabe pausieren (oder nur Ducking), Gong und Meldung ueber allem.
   Future<void> _ring(DoorbellMessage m) async {
     if (m.clear) {
       if (_mode == _Mode.doorbell) _close();
       return;
     }
     final d = _config.doorbell;
+    final paused = d.pausePlayback && (await _channel.invokeMethod<bool>('pausePlayback') ?? false);
     if (m.chime ?? d.chime) {
-      _channel.invokeMethod('playChime', {'times': d.chimeRepeat, 'volume': d.volumePercent / 100});
+      _channel.invokeMethod('playChime', {
+        'times': d.chimeRepeat,
+        'volume': d.volumePercent / 100,
+        'playbackPaused': paused,
+      });
     }
     _doorbell = m;
     _doorbellSeq++;

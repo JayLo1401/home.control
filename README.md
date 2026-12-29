@@ -12,8 +12,8 @@
 Taste auf der Fernbedienung drücken: Über dem laufenden Bild (Film, Spotify, Radio …) erscheint ein Panel mit deinen
 Home-Assistant-Geräten. Mit den Pfeiltasten auswählen, mit OK schalten, mit Zurück schließen. Das Video läuft dabei weiter.
 
-Dazu kommt eine **Türglocke**: Klingelt es, meldet Home Assistant das an die TV-Box. Dort ertönt ein Gong, die Musik
-wird dabei nur kurz leiser, und die Meldung bleibt 30 Sekunden über allem stehen. Ideal, wenn die TV-Box das zentrale
+Dazu kommt eine **Türglocke**: Klingelt es, meldet Home Assistant das an die TV-Box. Dort pausiert die
+Wiedergabe, ein Gong ertönt, und die Meldung bleibt 30 Sekunden über allem stehen. Danach läuft alles weiter. Ideal, wenn die TV-Box das zentrale
 Mediengerät ist und man das Läuten sonst nicht hört.
 
 | Panel | Türglocke | Einstellungen |
@@ -45,7 +45,8 @@ Home Control meldet sich über die Integration `mobile_app` als Gerät in Home A
 Benachrichtigungsdienst. Ruft eine Automation ihn auf, passiert Folgendes:
 
 - Die Meldung erscheint über allem, was gerade läuft: Glocke, Titel, Text, Uhrzeit und optional ein **Kamerabild**.
-- Ein **Gong** ertönt. Die laufende Wiedergabe wird dafür nur kurz leiser („Ducking“) und läuft danach normal weiter.
+- Ein **Gong** ertönt. Film oder Musik **pausiert**, solange die Meldung zu sehen ist, und läuft danach weiter, aber nur, wenn vorher etwas lief.
+  Abschaltbar: Dann wird die Wiedergabe beim Gong nur kurz leiser („Ducking“).
 - Die Meldung bleibt 30 Sekunden stehen (einstellbar). OK oder Zurück schließen sie.
 
 Die Nachrichten kommen **lokal** über die bestehende Verbindung zu Home Assistant, eine Cloud ist nicht nötig.
@@ -89,6 +90,13 @@ Die Nachrichten kommen **lokal** über die bestehende Verbindung zu Home Assista
    ```
 
    Das Deploy-Skript erledigt das automatisch.
+4. **Pausieren bei der Türglocke erlauben** (einmalig, ab Android 8.1; macht das Deploy-Skript ebenfalls):
+
+   ```sh
+   adb shell cmd notification allow_listener at.jaycloud.home.control/at.jaycloud.home.control.MediaAccessService
+   ```
+
+   Android gibt die Mediensteuerung anderer Apps nur mit Benachrichtigungszugriff frei. Benachrichtigungen liest die App nicht.
 
 Bedienungshilfe und Berechtigung werden nur gebraucht, um die Fernbedienungstasten abzufangen und das Panel einzublenden.
 Die App liest **keine** Bildschirminhalte.
@@ -177,7 +185,10 @@ Fernbedienung ──► PanelAccessibilityService (Kotlin, Bedienungshilfe mit T
 
 - Das Overlay braucht **keine** Berechtigung „Über anderen Apps anzeigen“ und nimmt der laufenden App nicht den Fokus. Deshalb pausiert das Video nicht.
 - Solange das Panel offen ist, fängt der Dienst die Steuertasten ab und gibt sie an Flutter weiter.
-- Der Gong fordert Audio-Fokus `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` an. Andere Apps werden vom System leiser gestellt statt gestoppt.
+- Bei der Türglocke pausiert `PlaybackPauser` laufende Medien-Sessions. Beim Fortsetzen springt er 1,5 s zurück, damit die App ihren
+  Tonkanal neu öffnet: Auf manchen Fernsehern (TCL mit optischem Ausgang) fehlt sonst nach jedem zweiten Ton der Center bei 5.1.
+- Ohne Pause (abgeschaltet, keine Berechtigung, App ohne Mediensteuerung) fordert der Gong Audio-Fokus `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` an.
+  Andere Apps werden vom System leiser gestellt statt gestoppt.
 
 ## Bekannte Grenzen
 
@@ -213,7 +224,8 @@ flutter build apk --release --no-tree-shake-icons --split-per-abi
 android/app/src/main/kotlin/at/jaycloud/home/control/
   PanelAccessibilityService.kt  Tastenfilter, Overlay-Fenster, kurz/lang
   MainActivity.kt               Kanal zur App (Tasten anlernen, mDNS-Suche, …)
-  Chime.kt                      Gong mit Audio-Ducking
+  Chime.kt                      Gong, bei Bedarf mit Audio-Ducking
+  PlaybackPauser.kt             Wiedergabe pausieren und fortsetzen
   ServiceEnabler.kt, BootReceiver.kt   Dienst automatisch wieder einschalten
 lib/
   main.dart                     Einstiegspunkte: App (main) und Overlay (overlayMain)

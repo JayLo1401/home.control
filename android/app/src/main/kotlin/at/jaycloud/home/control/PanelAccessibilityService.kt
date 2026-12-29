@@ -98,18 +98,22 @@ class PanelAccessibilityService : AccessibilityService() {
                 "open" -> {
                     @Suppress("UNCHECKED_CAST")
                     showOverlay((call.arguments as? Map<String, Any>) ?: emptyMap())
+                    // Ohne sichtbare Meldung gaebe es kein Schliessen, das fortsetzt.
+                    if (!isOverlayVisible) endDoorbellAudio()
                     result.success(null)
                 }
+                "pausePlayback" -> result.success(PlaybackPauser.pause(this))
                 "playChime" -> {
                     Chime.play(
                         this,
                         times = call.argument<Int>("times") ?: 1,
-                        volume = (call.argument<Double>("volume") ?: 1.0).toFloat()
+                        volume = (call.argument<Double>("volume") ?: 1.0).toFloat(),
+                        playbackPaused = call.argument<Boolean>("playbackPaused") ?: false
                     )
                     result.success(null)
                 }
                 "stopChime" -> {
-                    Chime.stop(getSystemService(android.media.AudioManager::class.java))
+                    endDoorbellAudio()
                     result.success(null)
                 }
                 else -> result.notImplemented()
@@ -267,6 +271,12 @@ class PanelAccessibilityService : AccessibilityService() {
         }
     }
 
+    /** Meldung ist weg: Gong beenden, pausierte Wiedergabe fortsetzen. */
+    private fun endDoorbellAudio() {
+        Chime.stop(getSystemService(android.media.AudioManager::class.java))
+        PlaybackPauser.resume(reopenAudio = Chime.takePlayed())
+    }
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
 
     override fun onInterrupt() {}
@@ -274,6 +284,7 @@ class PanelAccessibilityService : AccessibilityService() {
     override fun onDestroy() {
         mainHandler.removeCallbacks(longPressRunnable)
         hideOverlay()
+        endDoorbellAudio()
         engine?.destroy()
         engine = null
         channel = null

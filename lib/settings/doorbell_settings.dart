@@ -24,6 +24,7 @@ class _DoorbellSettingsState extends State<DoorbellSettings> {
   final _nameCtrl = TextEditingController();
   Map<String, String> _device = {};
   bool _busy = false;
+  bool _mediaAccess = true;
 
   DoorbellConfig get _d => widget.config.doorbell;
 
@@ -35,6 +36,7 @@ class _DoorbellSettingsState extends State<DoorbellSettings> {
 
   Future<void> _initName() async {
     _device = await NativeBridge.deviceInfo();
+    _mediaAccess = await NativeBridge.hasMediaAccess();
     if (!mounted) return;
     setState(() => _nameCtrl.text = _d.deviceName.isNotEmpty ? _d.deviceName : 'Home Control ${_device['model'] ?? 'TV'}');
   }
@@ -120,7 +122,7 @@ class _DoorbellSettingsState extends State<DoorbellSettings> {
         const Text(
           'Home Control meldet sich über die Integration „mobile_app“ als Gerät in Home Assistant an. '
           'Danach gibt es dort einen eigenen Benachrichtigungsdienst. Ruft eine Automation ihn auf, '
-          'erscheint die Meldung mit Gong über allem, was gerade läuft. Die Musik wird dabei nur kurz leiser.',
+          'erscheint die Meldung mit Gong über allem, was gerade läuft. Die Wiedergabe pausiert so lange.',
           style: TextStyle(color: Colors.white54),
         ),
         const SizedBox(height: 12),
@@ -171,8 +173,23 @@ class _DoorbellSettingsState extends State<DoorbellSettings> {
           value: _d.chime,
           onChanged: (v) => _change(() => _d.chime = v),
           title: const Text('Gong abspielen'),
-          subtitle: const Text('Andere Wiedergabe wird dabei kurz leiser und läuft danach normal weiter'),
         ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: _d.pausePlayback,
+          onChanged: (v) => _change(() => _d.pausePlayback = v),
+          title: const Text('Wiedergabe pausieren'),
+          subtitle: const Text('Film oder Musik hält an, solange die Meldung zu sehen ist. Sonst wird sie beim Gong nur leiser.'),
+        ),
+        if (_d.pausePlayback && !_mediaAccess)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: SelectableText(
+              'Zum Pausieren fehlt der Benachrichtigungszugriff. Einmalig per adb erteilen:\n'
+              'adb shell cmd notification allow_listener at.jaycloud.home.control/at.jaycloud.home.control.MediaAccessService',
+              style: TextStyle(color: accentAmber, fontSize: 12),
+            ),
+          ),
         StepperRow(
           label: 'Gong wiederholen',
           value: '${_d.chimeRepeat}×',

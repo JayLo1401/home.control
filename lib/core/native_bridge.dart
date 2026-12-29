@@ -55,6 +55,9 @@ class NativeBridge {
   /// Tuerglocke lokal testen (ohne Home Assistant).
   static Future<bool> testDoorbell() async => await _ch.invokeMethod<bool>('testDoorbell') ?? false;
 
+  /// Benachrichtigungszugriff erteilt (noetig, um andere Apps zu pausieren)?
+  static Future<bool> hasMediaAccess() async => await _ch.invokeMethod<bool>('hasMediaAccess') ?? false;
+
   static Future<Map<String, String>> deviceInfo() async =>
       (await _ch.invokeMethod<Map>('deviceInfo') ?? {}).map((k, v) => MapEntry('$k', '${v ?? ''}'));
 

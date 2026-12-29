@@ -30,8 +30,10 @@ void main() {
   });
 
   test('Tuerglocken-Konfiguration JSON', () {
-    final d = DoorbellConfig(webhookId: 'abc', deviceName: 'TV', notifyService: 'mobile_app_tv', chimeRepeat: 2);
+    final d = DoorbellConfig(webhookId: 'abc', deviceName: 'TV', notifyService: 'mobile_app_tv', chimeRepeat: 2, pausePlayback: false);
     final back = DoorbellConfig.fromJson(d.toJson());
+    expect(back.pausePlayback, isFalse);
+    expect(DoorbellConfig.fromJson({}).pausePlayback, isTrue);
     expect((back.webhookId, back.notifyService, back.chimeRepeat, back.durationSeconds), ('abc', 'mobile_app_tv', 2, 30));
     expect(DoorbellConfig.fromJson({}).isRegistered, isFalse);
   });
